@@ -4,6 +4,16 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+# Maven
+target/
+*.log
+
+# OS
+.DS_Store
+
+# Docker
+*.env
+
 ### STS ###
 .apt_generated
 .classpath
@@ -31,3 +41,4 @@ build/
 
 ### VS Code ###
 .vscode/
+
