@@ -1,0 +1,29 @@
+﻿###
+## NO OLVIDES HACER LOGIN EN EL ARCHIVO "test_Rest.http" Y COGER EL TOKEN PARA PONERLO AQUI! 
+@token = RECOGE_EL_TOKEN_DEL_OTRO_ARCHIVO_PRIMERO_HACIENDO_LOGIN!
+
+### HIPERVINCULO PARA SWAGGER
+## http://localhost:8090/swagger-ui/index.html
+
+###
+## SERVICIOS - CONSULTAS AGRUPADAS
+###############################################
+
+###
+## count-by-mecanico
+GET http://localhost:8090/api/v1/servicios/count-by-mecanico HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## count-by-estado
+GET http://localhost:8090/api/v1/servicios/count-by-estado HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## horas-by-mecanico
+GET http://localhost:8090/api/v1/servicios/horas-by-mecanico HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+

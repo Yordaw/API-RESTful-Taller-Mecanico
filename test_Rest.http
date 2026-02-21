@@ -1,0 +1,675 @@
+﻿###
+## OJO! SI SE EJECUTAN TODAS LAS CONSULTAS DE ARRIBA A BAJO, TODAS FUNCIONAN, HAN SIDO PROBADAS. 
+## PERO SI SE SALTAN ALGUNAS CONSULTAS, ALOMEJOR HAY DATOS QUE HAY QUE MODIFICAR PARA QUE FUNCIONE!
+
+## Lo suyo seria hacer login primero y el token pegarlo en la variable para tenerlo listo y poder hacer las consultas, sino no funciona!
+@token = PONE_EL_TOKEN_AQUI_JOSERRA!
+
+### HIPERVINCULO PARA SWAGGER
+## http://localhost:8090/swagger-ui/index.html
+
+###
+## Login con JWT
+###############################################
+
+###
+## login admin
+POST http://localhost:8090/api/usuarios/login HTTP/1.1
+Content-Type: application/json
+
+{
+    "nickname": "admin",
+    "password": "password123"
+}
+
+###
+## login mecanico
+POST http://localhost:8090/api/usuarios/login HTTP/1.1
+Content-Type: application/json
+
+{
+    "nickname": "pedro_mecanico",
+    "password": "password123"
+}
+
+###
+## login cliente
+POST http://localhost:8090/api/usuarios/login HTTP/1.1
+Content-Type: application/json
+
+{
+    "nickname": "yordan_cliente",
+    "password": "password123"
+}
+
+###
+## get usuario por nickname {admin} o cualquier otro
+GET http://localhost:8090/api/usuarios/byNickname/yordan_cliente HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## registro usuario (mecanico) en este caso, pero se puede hacer de lo que sea. Si no ponemos Rol, mete role_mecanico por defecto
+POST http://localhost:8090/api/usuarios/nuevo HTTP/1.1
+Content-Type: application/json
+
+{
+    "nickname": "nuevo_mecanico",
+    "email": "nuevo.mecanico@taller.com",
+    "password": "password123",
+    "roles": ["ROLE_MECANICO"]
+}
+
+###
+## update usuario - exitoso (hace falta ser ADMIN para esta consulta)
+PUT http://localhost:8090/api/usuarios/2 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "nickname": "pedro_mecanico_mod",
+    "email": "pedro.mecanico.mod@taller.com",
+    "password": "password123",
+    "activo": true,
+    "roles": ["ROLE_MECANICO"]
+}
+
+###
+## delete usuario - exitoso (hace falta ser ADMIN para esta consulta)
+DELETE http://localhost:8090/api/usuarios/7 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+
+###
+## CLIENTES - CRUD
+###############################################
+
+###
+## devuelve los datos del cliente autenticado (hace falta estar logeado en ROLE_CLIENTE para esta consulta)
+GET http://localhost:8090/api/v1/clientes/yo HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## create - exitoso
+POST http://localhost:8090/api/v1/clientes HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "nombre": "Yordan",
+    "apellidos": "Garcia Lopez",
+    "dni": "11111111A",
+    "email": "yord.garcia@example.com",
+    "telefono": "666777888",
+    "direccion": "Calle Primera 123, 28001 Madrid"
+}
+
+
+###
+## create - errores de validacion (errorCode: CLIENT_CREATE_VALIDATION)
+POST http://localhost:8090/api/v1/clientes HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "nombre": "Y",
+    "apellidos": "G",
+    "dni": "1A",
+    "email": "email-invalido",
+    "telefono": "123456789012345678901234567890",
+    "direccion": ""
+}
+
+###
+## create - DNI duplicado (errorCode: UNIQUE_CONSTRAINT_VIOLATION)
+POST http://localhost:8090/api/v1/clientes HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "nombre": "Moha",
+    "apellidos": "Martinez Ruiz",
+    "dni": "11111111A",
+    "email": "moha.martinez@example.com",
+    "telefono": "655444333",
+    "direccion": "Calle Rosales 45, 28002 Madrid"
+}
+
+###
+## create - email duplicado (errorCode: UNIQUE_CONSTRAINT_VIOLATION)
+POST http://localhost:8090/api/v1/clientes HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "nombre": "Lluis",
+    "apellidos": "Fernandez Ortiz",
+    "dni": "22222222B",
+    "email": "yord.garcia@example.com",
+    "telefono": "644333222",
+    "direccion": "Avenida Libertad 78, 28003 Madrid"
+}
+
+###
+## read - exitoso de cliente con {id}
+GET http://localhost:8090/api/v1/clientes/1 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## read - ID invalido (errorCode: ID_FORMAT_INVALID)
+GET http://localhost:8090/api/v1/clientes/abc HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## read - cliente no encontrado (errorCode: CLIENT_NOT_FOUND)
+GET http://localhost:8090/api/v1/clientes/999 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## update - exitoso con {id}
+PUT http://localhost:8090/api/v1/clientes/1 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "nombre": "Yordan",
+    "apellidos": "Garcia Lopez Modificado",
+    "dni": "12345678A",
+    "email": "yordan.garcia.nuevo@example.com",
+    "telefono": "666777999",
+    "direccion": "Calle Mayor 999, 28001 Madrid"
+}
+
+###
+## update con errores de validacion (errorCode: CLIENT_UPDATE_VALIDATION)
+PUT http://localhost:8090/api/v1/clientes/1 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "nombre": "Y",
+    "apellidos": "G",
+    "dni": "1A",
+    "email": "email-invalido",
+    "telefono": "123456789012345678901234567890",
+    "direccion": ""
+}
+
+###
+## update - ID invalido (errorCode: ID_FORMAT_INVALID)
+PUT http://localhost:8090/api/v1/clientes/abc HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "nombre": "Yordan",
+    "apellidos": "Garcia Lopez",
+    "dni": "11111111A",
+    "email": "yordan.garcia@example.com",
+    "telefono": "666777888",
+    "direccion": "Calle Mayor 123, 28001 Madrid"
+}
+
+###
+## update - cliente no encontrado (errorCode: CLIENT_NOT_FOUND_FOR_UPDATE)
+PUT http://localhost:8090/api/v1/clientes/999 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "nombre": "Yordan",
+    "apellidos": "Garcia Lopez",
+    "dni": "11111111A",
+    "email": "yordan.garcia@example.com",
+    "telefono": "666777888",
+    "direccion": "Calle Mayor 123, 28001 Madrid"
+}
+
+###
+## delete - exitoso
+DELETE http://localhost:8090/api/v1/clientes/1 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## delete - cuando ya no existe (no genera error)
+DELETE http://localhost:8090/api/v1/clientes/1 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## delete - ID invalido (errorCode: ID_FORMAT_INVALID)
+DELETE http://localhost:8090/api/v1/clientes/abc HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## findAll - listar todos los clientes
+GET http://localhost:8090/api/v1/clientes HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+
+
+
+
+###
+## VEHICULOS - CRUD
+###############################################
+
+###
+## listar los vehiculos del cliente autenticado (hace falta estar logeado en ROLE_CLIENTE para esta consulta)
+GET http://localhost:8090/api/v1/vehiculos/mios HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## create - exitoso
+POST http://localhost:8090/api/v1/vehiculos HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "clienteId": 2,
+    "matricula": "1234ABC",
+    "vin": "1HGBH41JXMN109186",
+    "marca": "Toyota",
+    "modelo": "Corolla",
+    "anio": 2020,
+    "kilometraje": 50000
+}
+
+###
+## create - matricula formato pre-2000
+POST http://localhost:8090/api/v1/vehiculos HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "clienteId": 2,
+    "matricula": "M 2234 AB",
+    "vin": "2HGBH41JXMN109187",
+    "marca": "Seat",
+    "modelo": "Ibiza",
+    "anio": 1998,
+    "kilometraje": 150000
+}
+
+###
+## create - errores de validacion (errorCode: VEHICLE_CREATE_VALIDATION)
+POST http://localhost:8090/api/v1/vehiculos HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "clienteId": null,
+    "matricula": "INVALIDA",
+    "vin": "123",
+    "marca": "T",
+    "modelo": "",
+    "anio": 1800,
+    "kilometraje": -500
+}
+
+###
+## create - cliente no encontrado (errorCode: CLIENT_NOT_FOUND)
+POST http://localhost:8090/api/v1/vehiculos HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "clienteId": 999,
+    "matricula": "5678DEF",
+    "vin": "3HGBH41JXMN109188",
+    "marca": "Honda",
+    "modelo": "Civic",
+    "anio": 2021,
+    "kilometraje": 10000
+}
+
+###
+## create - matricula duplicada (errorCode: UNIQUE_CONSTRAINT_VIOLATION)
+POST http://localhost:8090/api/v1/vehiculos HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "clienteId": 2,
+    "matricula": "1234ABC",
+    "vin": "4HGBH41JXMN109189",
+    "marca": "Nissan",
+    "modelo": "Qashqai",
+    "anio": 2019,
+    "kilometraje": 60000
+}
+
+###
+## create - VIN duplicado (errorCode: UNIQUE_CONSTRAINT_VIOLATION)
+POST http://localhost:8090/api/v1/vehiculos HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "clienteId": 2,
+    "matricula": "9876ZYX",
+    "vin": "1HGBH41JXMN109186",
+    "marca": "Ford",
+    "modelo": "Focus",
+    "anio": 2018,
+    "kilometraje": 70000
+}
+
+###
+## read - exitoso
+GET http://localhost:8090/api/v1/vehiculos/2 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## read - ID invalido (errorCode: ID_FORMAT_INVALID)
+GET http://localhost:8090/api/v1/vehiculos/abc HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## read - vehiculo no encontrado (errorCode: VEHICLE_NOT_FOUND)
+GET http://localhost:8090/api/v1/vehiculos/999 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## update - exitoso
+PUT http://localhost:8090/api/v1/vehiculos/2 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "clienteId": 2,
+    "matricula": "5678FGH",
+    "vin": "2HGFG12887H512345",
+    "marca": "Toyota",
+    "modelo": "Corolla Modificado",
+    "anio": 2020,
+    "kilometraje": 55000
+}
+
+###
+## update - cambiar de cliente
+PUT http://localhost:8090/api/v1/vehiculos/16 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "clienteId": 3,
+    "matricula": "1234ABC",
+    "vin": "1HGBH41JXMN109186",
+    "marca": "Toyota",
+    "modelo": "Corolla",
+    "anio": 2020,
+    "kilometraje": 55000
+}
+
+###
+## update con errores de validacion (errorCode: VEHICLE_UPDATE_VALIDATION)
+PUT http://localhost:8090/api/v1/vehiculos/1 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "clienteId": null,
+    "matricula": "INVALIDA",
+    "vin": "123",
+    "marca": "",
+    "modelo": "",
+    "anio": 1800,
+    "kilometraje": -100
+}
+
+###
+## update con ID invalido (errorCode: ID_FORMAT_INVALID)
+PUT http://localhost:8090/api/v1/vehiculos/abc HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "clienteId": 1,
+    "matricula": "1234ABC",
+    "vin": "1HGBH41JXMN109186",
+    "marca": "Toyota",
+    "modelo": "Corolla",
+    "anio": 2020,
+    "kilometraje": 50000
+}
+
+###
+## update - vehiculo no encontrado (errorCode: VEHICLE_NOT_FOUND_FOR_UPDATE)
+PUT http://localhost:8090/api/v1/vehiculos/999 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "clienteId": 1,
+    "matricula": "1234ABC",
+    "vin": "1HGBH41JXMN109186",
+    "marca": "Toyota",
+    "modelo": "Corolla",
+    "anio": 2020,
+    "kilometraje": 50000
+}
+
+###
+## update - cliente no encontrado (errorCode: CLIENT_NOT_FOUND)
+PUT http://localhost:8090/api/v1/vehiculos/16 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "clienteId": 999,
+    "matricula": "1234ABC",
+    "vin": "1HGBH41JXMN109186",
+    "marca": "Toyota",
+    "modelo": "Corolla",
+    "anio": 2020,
+    "kilometraje": 50000
+}
+
+###
+## delete - exitoso
+DELETE http://localhost:8090/api/v1/vehiculos/2 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## delete - cuando ya no existe (no genera error)
+DELETE http://localhost:8090/api/v1/vehiculos/1 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## delete - ID invalido (errorCode: ID_FORMAT_INVALID)
+DELETE http://localhost:8090/api/v1/vehiculos/abc HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## findAll - listar todos los vehiculos
+GET http://localhost:8090/api/v1/vehiculos HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+
+
+
+###
+## SERVICIOS - CRUD
+###############################################
+
+###
+## lista los servicios del cliente autenticado (hace falta estar logeado en ROLE_CLIENTE para esta consulta)
+GET http://localhost:8090/api/v1/servicios/mios HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## create - exitoso
+POST http://localhost:8090/api/v1/servicios HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "vehiculoId": 5,
+    "mecanicoId": 2,
+    "tipoServicio": "REPARACION",
+    "descripcion": "Cambio de aceite y filtro",
+    "horasTrabajadas": 1.50,
+    "tarifaHora": 45.00,
+    "estado": "EN_PROCESO"
+}
+
+###
+## create con errores de validacion (errorCode: SERVICE_CREATE_VALIDATION)
+POST http://localhost:8090/api/v1/servicios HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "vehiculoId": null,
+    "mecanicoId": null,
+    "tipoServicio": null,
+    "descripcion": "",
+    "horasTrabajadas": -1,
+    "tarifaHora": 0,
+    "estado": null
+}
+
+###
+## create - vehiculo no encontrado (errorCode: VEHICLE_NOT_FOUND)
+POST http://localhost:8090/api/v1/servicios HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "vehiculoId": 999,
+    "mecanicoId": 2,
+    "tipoServicio": "REVISION",
+    "descripcion": "Revision general",
+    "horasTrabajadas": 1.00,
+    "tarifaHora": 40.00,
+    "estado": "PENDIENTE"
+}
+
+###
+## create - mecanico no encontrado (errorCode: MECHANIC_NOT_FOUND)
+POST http://localhost:8090/api/v1/servicios HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "vehiculoId": 5,
+    "mecanicoId": 999,
+    "tipoServicio": "REVISION",
+    "descripcion": "Revision general",
+    "horasTrabajadas": 1.00,
+    "tarifaHora": 40.00,
+    "estado": "PENDIENTE"
+}
+
+###
+## create utilizando usuario sin rol mecanico (errorCode: MECHANIC_ROLE_INVALID)
+POST http://localhost:8090/api/v1/servicios HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "vehiculoId": 5,
+    "mecanicoId": 5,
+    "tipoServicio": "REVISION",
+    "descripcion": "Revision general",
+    "horasTrabajadas": 1.00,
+    "tarifaHora": 40.00,
+    "estado": "PENDIENTE"
+}
+
+###
+## read - exitoso
+GET http://localhost:8090/api/v1/servicios/5 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## read - ID invalido (errorCode: ID_FORMAT_INVALID)
+GET http://localhost:8090/api/v1/servicios/abc HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## read - servicio no encontrado (errorCode: SERVICE_NOT_FOUND)
+GET http://localhost:8090/api/v1/servicios/999 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## update - exitoso
+PUT http://localhost:8090/api/v1/servicios/5 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "vehiculoId": 5,
+    "mecanicoId": 3,
+    "tipoServicio": "REVISION",
+    "descripcion": "Revision con cambio de filtros",
+    "horasTrabajadas": 2.00,
+    "tarifaHora": 45.00,
+    "estado": "COMPLETADO"
+}
+
+###
+## update con errores de validacion (errorCode: SERVICE_UPDATE_VALIDATION)
+PUT http://localhost:8090/api/v1/servicios/1 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "vehiculoId": null,
+    "mecanicoId": null,
+    "tipoServicio": null,
+    "descripcion": "",
+    "horasTrabajadas": -1,
+    "tarifaHora": 0,
+    "estado": null
+}
+
+###
+## update de servicio no encontrado (errorCode: SERVICE_NOT_FOUND_FOR_UPDATE)
+PUT http://localhost:8090/api/v1/servicios/999 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "vehiculoId": 1,
+    "mecanicoId": 2,
+    "tipoServicio": "REVISION",
+    "descripcion": "Revision general",
+    "horasTrabajadas": 1.00,
+    "tarifaHora": 40.00,
+    "estado": "PENDIENTE"
+}
+
+###
+## delete - exitoso
+DELETE http://localhost:8090/api/v1/servicios/9 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+## delete - ID invalido (errorCode: ID_FORMAT_INVALID)
+DELETE http://localhost:8090/api/v1/servicios/abc HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
