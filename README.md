@@ -50,7 +50,6 @@ La API utiliza JWT para autenticar peticiones y roles para controlar permisos po
 - OpenAPI/Swagger (springdoc)
 
 ## Modelo de datos (ER)
-> Sustituye la ruta de la imagen cuando la tengas en el repositorio.
 
 ![Diagrama ER](docs/img/diagrama-er.png)
 
